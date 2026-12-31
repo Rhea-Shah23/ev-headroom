@@ -11,6 +11,19 @@ p99 is the AC power that 99% of driving time stays at or below. The bad signal h
 it reads about 6 kW all the time. While that car is stopped with its engine off, its reported AC is more
 than 500 W above everything the battery supplies, 97% of the time.
 
+## The dashboard
+
+Built in Databricks from [`sql/ac_demand_dashboard.sql`](sql/ac_demand_dashboard.sql), with filters for flagged
+cars, vehicle type and temperature. Both views show plug-in hybrids on the same scale.
+
+**Every car:** AC demand looks the same in freezing weather as in extreme heat, which makes no sense.
+
+![Databricks dashboard with every car. p99 AC power is 6,160 W below 0 °C, 6,120 W from 0 to 20 °C, 6,200 W from 20 to 30 °C and 6,080 W at 30 °C and up.](docs/dashboard/all_cars.png)
+
+**Without flagged cars:** demand rises with temperature, as it should.
+
+![The same dashboard without flagged cars. p99 AC power is 100 W below 0 °C, 520 W from 0 to 20 °C, 1,500 W from 20 to 30 °C and 3,680 W at 30 °C and up.](docs/dashboard/without_flagged.png)
+
 ## What an engineer should do
 
 - **Check climate power against battery output first.** A load cannot draw more than its source
