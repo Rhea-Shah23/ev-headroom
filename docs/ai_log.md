@@ -60,3 +60,21 @@ PHEV p99 from about 3,680 W to 6,080 W. It is correct. The SQL and the Python fu
 | Test of the notebook | 5 tests on made-up cars | Claude broke the SQL in six ways | Each break failed at least one test |
 | Rule A on four weeks | Status of each car | Compared with the 54-week run | Car 545 has 1.2 stopped minutes in the four weeks, so it is "not testable" there and stays in the "without flagged" rows. It is flagged on 54 weeks. |
 | 900 W heater check | The comparison Rhea asked for, plus readings of 0 W and above 900 W | Computed in SQL and Python | Comparing with 900 W alone could not show whether the method detects real heating. The extra rows do. |
+
+## Phase 3, 2026-12-31 (Claude Code)
+
+Rhea chose the minimum of 5 cars and 10 hours for a p99, the two-Leaf case study for EV p50 and p95, and
+keeping untestable cars in with a label.
+
+Rhea passed on two more claims from a separate Claude review: a 95% range of about 2,960 to 4,680 W for
+hot-weather PHEV p99, and 3,280 W without cars 457 and 569. Both hold. Claude Code got 2,920 to 4,680 W
+and 3,280 W.
+
+| Task | What AI produced | How it was checked | What was wrong or changed |
+|---|---|---|---|
+| Bootstrap by car | `phase3_report.py` | Claude computed the range a second way in a separate script | Both gave the same range |
+| Phase 2 finding | "Cars 537 and 545 raise PHEV p99 at 30 C and up" | Claude listed the hours of each car in that range | Wrong. Car 545 has no driving that hot, so 537 alone does it. `phase2.md` is corrected. The description of PR #4 still has the mistake. |
+| Minimum for a p99 | The rule in SQL and Python, with tests | Claude reviewed the made-up data | The made-up EV had under 10 hours, so no test covered the 5-car limit by itself. Claude gave it more hours. |
+| Tests | 9 more tests | Claude broke the code and SQL in 11 ways | Each break failed at least one test |
+| Headline chart | `headline.png` | Claude looked at the image | The first version printed "18.0 cars" and "6,080.0 W" |
+| Dashboard query | `ac_demand_dashboard.sql` | Compared with Python on 54 weeks | Not run on Databricks |
