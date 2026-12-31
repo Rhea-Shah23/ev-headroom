@@ -41,3 +41,7 @@ ruff check . && ruff format --check . && pytest
 
 Claude Code helped write this project. [docs/ai_log.md](docs/ai_log.md) records what it produced,
 how that was checked, and what was wrong.
+
+## License
+
+The code is under [Apache 2.0](LICENSE). VED is a separate work with its own Apache 2.0 license.
