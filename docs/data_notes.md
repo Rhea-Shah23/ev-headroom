@@ -10,13 +10,13 @@ Version used: commit `6baa496` of https://github.com/gsoh/VED.
 | How is the dynamic data packaged? | Two archives, `Part1` and `Part2`, holding 54 weekly CSVs | Listed and extracted both |
 | What does the filename date mean? | `yymmdd`: `VED_171101_week.csv` is the week of Nov 1, 2017. The VED README says `mmddyy`. | Listed all filenames |
 | Exact column headers? | 22 columns, identical in all 54 files, listed in `src/ev_headroom/schema.py` | Compared every header line with the schema |
+| How are missing values encoded? | As `NaN`. There are no empty fields. | Scanned every field in all 54 files |
 | Do headers match the VED README? | No. The files say `OAT[DegC]`, the README says `Outside Air Temperature[DegC]`. | Read both |
 
 ## Open, to be answered from the data in Phase 1
 
 | Question | What the paper or README says |
 |---|---|
-| How are missing values encoded? | Not stated |
 | Does `Timestamp` restart for each trip? | Not stated |
 | Which vehicles report AC in kW, which in W, any both? | Table II: PHEVs 50% kW and 50% W, EVs 100% kW |
 | How many PHEVs have usable heater data? | Table II: 19.4% populated for PHEVs, 100% for EVs. 19.4% of 24 is 4.7, so it is probably not a plain count of vehicles. |
