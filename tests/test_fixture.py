@@ -17,7 +17,7 @@ def rows():
         return list(csv.DictReader(f))
 
 
-def test_header_matches_ved_files(rows):
+def test_fixture_header_matches_schema(rows):
     assert tuple(rows[0]) == CSV_COLUMNS
 
 
