@@ -6,6 +6,9 @@ The rules here only measure. Nothing is excluded, and no car ID appears in this 
 import numpy as np
 
 TEMP_BIN_C = 5
+# A p99 from less than this is not shown. Chosen by Rhea.
+MIN_CARS_FOR_P99 = 5
+MIN_HOURS_FOR_P99 = 10
 
 
 def weighted_percentile(values, seconds, q):
@@ -18,6 +21,15 @@ def weighted_percentile(values, seconds, q):
     order = np.argsort(values)
     covered = np.cumsum(seconds[order])
     return values[order][np.searchsorted(covered, q * covered[-1])]
+
+
+def p99_if_enough(rows, signal):
+    """p99 of a signal, or NaN if the rows cover too few cars or hours to show one."""
+    enough = (
+        rows["veh_id"].nunique() >= MIN_CARS_FOR_P99
+        and rows["seconds"].sum() / 3600 >= MIN_HOURS_FOR_P99
+    )
+    return weighted_percentile(rows[signal], rows["seconds"], 0.99) if enough else np.nan
 
 
 def share_of_time(condition, seconds):

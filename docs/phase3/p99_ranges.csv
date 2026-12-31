@@ -1,0 +1,4 @@
+cars_used,cars,hours,p99_w,low_w,high_w
+all cars,18,34.07,6080,3280,6160
+without flagged,17,33.24,3680,2920,4680
+"without flagged, 457 or 569",15,26.68,3280,2600,3640

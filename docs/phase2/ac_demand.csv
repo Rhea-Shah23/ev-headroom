@@ -1,17 +1,17 @@
-vehicle_type,temp_range,cars_used,cars,hours,p50_w,p95_w,p99_w
-EV,1: below 0 C,all cars,3,11.75,650.0,1150.0,1700.0
-EV,1: below 0 C,without flagged,3,11.75,650.0,1150.0,1700.0
-EV,2: 0 to 20 C,all cars,3,39.87,250.0,850.0,1100.0
-EV,2: 0 to 20 C,without flagged,3,39.87,250.0,850.0,1100.0
-EV,3: 20 to 30 C,all cars,2,21.9,300.0,950.0,1100.0
-EV,3: 20 to 30 C,without flagged,2,21.9,300.0,950.0,1100.0
-EV,4: 30 C and up,all cars,3,5.34,900.0,1200.0,1650.0
-EV,4: 30 C and up,without flagged,3,5.34,900.0,1200.0,1650.0
-PHEV,1: below 0 C,all cars,22,92.43,0.0,150.0,6160.0
-PHEV,1: below 0 C,without flagged,20,88.34,0.0,0.0,100.0
-PHEV,2: 0 to 20 C,all cars,24,306.05,0.0,400.0,6120.0
-PHEV,2: 0 to 20 C,without flagged,22,296.05,0.0,280.0,520.0
-PHEV,3: 20 to 30 C,all cars,23,170.77,0.0,5720.0,6200.0
-PHEV,3: 20 to 30 C,without flagged,21,160.15,0.0,1000.0,1500.0
-PHEV,4: 30 C and up,all cars,18,34.07,640.0,3200.0,6080.0
-PHEV,4: 30 C and up,without flagged,17,33.24,600.0,2760.0,3680.0
+vehicle_type,temp_range,cars_used,cars,untestable_cars,hours,p50_w,p95_w,p99_w
+EV,1: below 0 C,all cars,3,0,11.75,650.0,1150.0,
+EV,1: below 0 C,without flagged,3,0,11.75,650.0,1150.0,
+EV,2: 0 to 20 C,all cars,3,0,39.87,250.0,850.0,
+EV,2: 0 to 20 C,without flagged,3,0,39.87,250.0,850.0,
+EV,3: 20 to 30 C,all cars,2,0,21.9,300.0,950.0,
+EV,3: 20 to 30 C,without flagged,2,0,21.9,300.0,950.0,
+EV,4: 30 C and up,all cars,3,0,5.34,900.0,1200.0,
+EV,4: 30 C and up,without flagged,3,0,5.34,900.0,1200.0,
+PHEV,1: below 0 C,all cars,22,1,92.43,0.0,150.0,6160.0
+PHEV,1: below 0 C,without flagged,20,1,88.34,0.0,0.0,100.0
+PHEV,2: 0 to 20 C,all cars,24,2,306.05,0.0,400.0,6120.0
+PHEV,2: 0 to 20 C,without flagged,22,2,296.05,0.0,280.0,520.0
+PHEV,3: 20 to 30 C,all cars,23,2,170.77,0.0,5720.0,6200.0
+PHEV,3: 20 to 30 C,without flagged,21,2,160.15,0.0,1000.0,1500.0
+PHEV,4: 30 C and up,all cars,18,0,34.07,640.0,3200.0,6080.0
+PHEV,4: 30 C and up,without flagged,17,0,33.24,600.0,2760.0,3680.0

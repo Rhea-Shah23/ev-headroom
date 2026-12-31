@@ -1,4 +1,4 @@
-"""Run notebooks/02_ac_demand.sql in local Spark and check every number against Python.
+"""Run the SQL notebook and the dashboard query in local Spark and check them against Python.
 
 Usage: python -m ev_headroom.phase2_check [--weeks 180103 180110 ...]
 Needs Java 17 or newer and `pip install -e ".[spark]"`. Without --weeks it uses all 54 weeks and
@@ -10,11 +10,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from ev_headroom.checks import rule_evidence, share_of_time, weighted_percentile
+from ev_headroom.checks import p99_if_enough, rule_evidence, share_of_time, weighted_percentile
 from ev_headroom.clean import add_seconds, drop_bad_rows, to_watts
 from ev_headroom.load import read_plug_in_types, read_weeks
 
 NOTEBOOK = Path("notebooks/02_ac_demand.sql")
+DASHBOARD = Path("sql/ac_demand_dashboard.sql")
 TABLE = "workspace.default.ved_clean"
 RESULTS = ["car_status", "ac_demand", "leave_one_out", "heater_900"]
 KEYS = {
@@ -62,9 +63,26 @@ def run_notebook(spark, clean_parquet):
     return dict(zip(RESULTS, shown, strict=True))
 
 
-def python_results(clean):
-    """The same four tables, computed with the Python functions instead of SQL."""
-    clean = clean[clean["ac_w"].notna() & (clean["seconds"] > 0)]
+def run_dashboard_query(spark, where="true"):
+    """Run the dashboard query, wrapped the way a Databricks dashboard wraps it to filter."""
+    source = DASHBOARD.read_text()
+    assert source.count(f"FROM {TABLE}") == 1
+    source = source.replace(f"FROM {TABLE}", "FROM ved_clean")
+    result = spark.sql(f"WITH dataset AS (\n{source}\n) SELECT * FROM dataset WHERE {where}")
+    return pd.DataFrame([row.asDict() for row in result.collect()], columns=result.columns)
+
+
+def load_clean(weeks=None):
+    """Read and clean the raw files. The default is all 54 weeks."""
+    raw_folder = Path("data/raw")
+    types = read_plug_in_types(raw_folder / "archives" / "VED_Static_Data_PHEV_EV.xlsx")
+    raw, _ = read_weeks(raw_folder / "dynamic", types, workers=4, weeks=weeks)
+    clean, _ = drop_bad_rows(add_seconds(to_watts(raw)))
+    return clean.assign(vehicle_type=clean["veh_id"].map(types).astype(str))
+
+
+def car_status(clean):
+    """Rule A for each car. clean must hold only rows with an AC reading and some time."""
     status = []
     for veh_id, car in clean.groupby("veh_id"):
         found = rule_evidence(car, "ac_w", lambda temp: temp < 0)
@@ -80,7 +98,14 @@ def python_results(clean):
                 "above_battery_pct": 100 * share,
             }
         )
-    status = pd.DataFrame(status)
+    return pd.DataFrame(status)
+
+
+def python_results(clean):
+    """The same four tables, computed with the Python functions instead of SQL."""
+    clean = clean[clean["ac_w"].notna() & (clean["seconds"] > 0)]
+    status = car_status(clean)
+    untestable = status.loc[status["status"] == "not testable", "veh_id"]
     flagged = status.loc[status["status"] == "flagged", "veh_id"].tolist()
     good = clean[~clean["veh_id"].isin(flagged)]
 
@@ -95,19 +120,22 @@ def python_results(clean):
                         "temp_range": temp_range,
                         "cars_used": cars_used,
                         "cars": group["veh_id"].nunique(),
+                        "untestable_cars": group["veh_id"][
+                            group["veh_id"].isin(untestable)
+                        ].nunique(),
                         "hours": group["seconds"].sum() / 3600,
                         "p50_w": weighted_percentile(group["ac_w"], group["seconds"], 0.50),
                         "p95_w": weighted_percentile(group["ac_w"], group["seconds"], 0.95),
-                        "p99_w": weighted_percentile(group["ac_w"], group["seconds"], 0.99),
+                        "p99_w": p99_if_enough(group, "ac_w"),
                     }
                 )
 
     hot = good[(good["vehicle_type"] == "PHEV") & (good["outside_temp_c"] >= 30)]
-    base = weighted_percentile(hot["ac_w"], hot["seconds"], 0.99)
+    base = p99_if_enough(hot, "ac_w")
     left_out = []
     for veh_id in [None, *hot["veh_id"].unique()]:
         rest = hot if veh_id is None else hot[hot["veh_id"] != veh_id]
-        p99 = weighted_percentile(rest["ac_w"], rest["seconds"], 0.99)
+        p99 = p99_if_enough(rest, "ac_w")
         left_out.append(
             {
                 "left_out": "none" if veh_id is None else str(veh_id),
@@ -161,7 +189,7 @@ def compare(from_sql, from_python):
             compared[name] = 0
             continue
         sql, python = (t.set_index(keys).sort_index() for t in (sql, python))
-        python = python[sql.columns]
+        python = python[sql.columns]  # fails if the SQL has a column that Python does not
         # Watts are rounded to 1 W and the rest to at least 0.1. Changes combine two roundings.
         tolerance = {
             c: 1.01 if c == "change_w" else 0.51 if c.endswith("_w") else 0.051 for c in sql
@@ -185,16 +213,16 @@ def main():
     parser.add_argument("--weeks", nargs="+", help="for example 180103. Default: all")
     weeks = parser.parse_args().weeks
 
-    raw_folder = Path("data/raw")
-    types = read_plug_in_types(raw_folder / "archives" / "VED_Static_Data_PHEV_EV.xlsx")
-    raw, _ = read_weeks(raw_folder / "dynamic", types, workers=4, weeks=weeks)
-    clean, _ = drop_bad_rows(add_seconds(to_watts(raw)))
-    clean = clean.assign(vehicle_type=clean["veh_id"].map(types).astype(str))
+    clean = load_clean(weeks)
     parquet = Path("data") / "phase2_check.parquet"
     clean.to_parquet(parquet, index=False)
 
-    from_sql = run_notebook(start_spark(), parquet)
-    compared = compare(from_sql, python_results(clean))
+    spark = start_spark()
+    from_sql, from_python = run_notebook(spark, parquet), python_results(clean)
+    compared = compare(from_sql, from_python)
+    # The dashboard query is the ac_demand table plus a note, so it is checked the same way.
+    dashboard = {**from_sql, "ac_demand": run_dashboard_query(spark).drop(columns="note")}
+    print(f"dashboard query: {compare(dashboard, from_python)['ac_demand']} values match Python")
     for name, table in from_sql.items():
         print(f"\n{name}: {compared[name]} values match Python")
         print(table.to_string(index=False))

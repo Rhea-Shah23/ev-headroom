@@ -75,9 +75,11 @@ How firm each threshold is:
 
 A is the only rule based on physics. B and C describe what normal use looks like.
 
+## Run on Databricks
+
+Rhea ran `notebooks/01_ingest_databricks.py` on all 54 weeks. It gave 682.18 hours, the same as the local
+run.
+
 ## Not done
 
-- `notebooks/01_ingest_databricks.py` has been run on Databricks for four weeks only (180103, 180110,
-  180704, 180711). Rhea's run gave 47.51 hours, 0 NaN and 199,018 rows with no heater reading. The
-  same weeks give the same numbers locally. The run on all 54 weeks is still to do.
 - The hand calculation of one short trip is Rhea's.

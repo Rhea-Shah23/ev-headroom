@@ -2,49 +2,72 @@
 
 Can the climate power signals in the Vehicle Energy Dataset be trusted for sizing hardware?
 
-**Status:** the signals have been loaded and checked ([docs/phase1.md](docs/phase1.md)). Climate
-power results are still being reviewed and are not reported here yet.
+**Not without checking them first. One car's impossible AC signal raises the hot-weather p99 of plug-in
+hybrids from 3,680 W to 6,080 W. With it removed, 17 cars narrow the p99 only to about 2,900 to 4,700 W.**
 
-## Data
+![AC power p99 for plug-in hybrids at 30 °C and up. Every car: 6,080 W, range 3,280 to 6,160 W. With the impossible signal removed: 3,680 W, range 2,920 to 4,680 W.](docs/phase3/headline.png)
 
-[Vehicle Energy Dataset (VED)](https://github.com/gsoh/VED), Apache 2.0. Real driving in Ann Arbor,
-Michigan, from November 2017 to November 2018.
+p99 is the AC power that 99% of driving time stays at or below. The bad signal has 2% of the hours, but
+it reads about 6 kW all the time. While that car is stopped with its engine off, its reported AC is more
+than 500 W above everything the battery supplies, 97% of the time.
 
-> G. Oh, D. J. LeBlanc, H. Peng. Vehicle Energy Dataset (VED), A Large-scale Dataset for Vehicle
-> Energy Consumption Research. arXiv:1905.02081.
+## What an engineer should do
 
-Raw data is not in this repository. [docs/download.md](docs/download.md) has the steps, and
-[docs/data_notes.md](docs/data_notes.md) records what has been checked and what is still open.
+- **Check climate power against battery output first.** A load cannot draw more than its source
+  supplies. This check flagged two of the 25 cars it could test, without using car IDs.
+- **Use the range, not 3,680 W.** Two of the 17 cars supply 15 of the 20 minutes at or above p99.
+  Without them it is 3,280 W.
+- **Do not size fuses or connectors from this.** The data shows sustained load, not peaks.
+- **Do not size heaters from it either.** Three hybrids report exactly 900 W of heating that does not
+  show up in the battery.
+- **Collect more cars and more hot-weather trips.** The time at or above p99 comes from only a few trips.
 
 ## Limits
 
-- Only 27 plug-in vehicles: 24 PHEVs and 3 EVs. All 3 EVs are 2013 Nissan Leafs.
-- Climate power is sampled about once a minute, so short transients are invisible. Results will
-  describe sustained load, not fuse or connector peak ratings.
+- 27 plug-in vehicles: 24 hybrids (PHEVs) and 3 EVs, all driven in Ann Arbor, Michigan.
+- The EVs are all 2013 Nissan Leafs, and almost all of their hours come from two. They are a case study
+  with p50 and p95 only.
+- p99 is shown only with at least 5 cars and 10 hours.
+- With 17 cars the range is itself rough. It cannot include a kind of car that is not in the data.
+- Climate power is sampled about once a minute, so short peaks are invisible.
 - Trip starts and ends were removed for privacy, so warm-up demand is probably understated.
-- PHEV heater readings begin in June 2018, so they miss the winter.
-- All driving is in Ann Arbor, Michigan. The paper says data outside a rectangle
-  around the city was removed.
-- A PHEV engine can supply cabin heat, so PHEVs and EVs are always shown separately.
+- PHEV heater readings begin in June 2018, so they miss the winter. The engine can also heat the cabin.
+- Two PHEVs have too little stopped time to test. They stay in and are labeled. Neither was driven at
+  30 °C or above.
 
-## Run the checks
+## How to run
 
 Needs Python 3.12 or newer.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,plot]"
 ruff check . && ruff format --check . && pytest
 ```
 
-With VED downloaded, `python -m ev_headroom.phase1_report` rebuilds the tables in `docs/phase1/`.
+[Download VED](docs/download.md), then:
 
-## How AI was used
+```bash
+python -m ev_headroom.phase3_report   # the chart, ranges and top cars
+pip install -e ".[spark]"             # the SQL also needs Java 17 or newer
+python -m ev_headroom.phase2_check    # runs the SQL and checks it against Python
+```
 
-Claude Code helped write this project. [docs/ai_log.md](docs/ai_log.md) records what it produced,
-how that was checked, and what was wrong.
+On Databricks, run `notebooks/01_ingest_databricks.py`, then `notebooks/02_ac_demand.sql`.
+`sql/ac_demand_dashboard.sql` is the dashboard query.
 
-## License
+**Databricks status:** a run on all 54 weeks gave the same 682.18 hours, the same two flagged cars and the
+same 6,080 W and 3,680 W. Since then the second notebook has changed to hide any p99 with too little data.
+That version and the dashboard query have not been run there yet, only in local Spark. The ranges are
+computed in Python on a laptop.
 
-The code is under [Apache 2.0](LICENSE). VED is a separate work with its own Apache 2.0 license.
+## More
+
+- Details: [signal checks](docs/phase1.md), [AC demand](docs/phase2.md), [uncertainty](docs/phase3.md),
+  [data notes](docs/data_notes.md)
+- Claude Code helped write this project. [The AI log](docs/ai_log.md) records what it produced, how that
+  was checked and what was wrong.
+- Data: [Vehicle Energy Dataset](https://github.com/gsoh/VED), Apache 2.0. G. Oh, D. J. LeBlanc, H. Peng,
+  arXiv:1905.02081. It is not included here.
+- Code: [Apache 2.0](LICENSE)

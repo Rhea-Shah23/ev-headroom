@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # Phase 1: load VED into Delta tables
 # MAGIC
-# MAGIC Run on Databricks for four weeks so far. The cleaning code has been run locally on all 54.
+# MAGIC Run on Databricks on all 54 weeks: 682.18 hours, the same as the local run.
 # MAGIC
 # MAGIC 1. Open this repository as a Git folder.
 # MAGIC 2. Create the volume named below. Upload `VED_Static_Data_PHEV_EV.xlsx` and the weekly CSVs.
