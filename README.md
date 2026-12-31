@@ -20,7 +20,7 @@ than 500 W above everything the battery supplies, 97% of the time.
 - **Do not size fuses or connectors from this.** The data shows sustained load, not peaks.
 - **Do not size heaters from it either.** Three hybrids report exactly 900 W of heating that does not
   show up in the battery.
-- **Collect more cars, not more hours.** Most of the uncertainty comes from differences between cars.
+- **Collect more cars and more hot-weather trips.** The time at or above p99 comes from only a few trips.
 
 ## Limits
 
@@ -54,9 +54,13 @@ pip install -e ".[spark]"             # the SQL also needs Java 17 or newer
 python -m ev_headroom.phase2_check    # runs the SQL and checks it against Python
 ```
 
-**Databricks: full run pending.** Every number above was computed on a laptop from all 54 weeks. Only four
-weeks have been loaded on Databricks so far. There, run `notebooks/01_ingest_databricks.py`, then
-`notebooks/02_ac_demand.sql`. `sql/ac_demand_dashboard.sql` is the dashboard query.
+On Databricks, run `notebooks/01_ingest_databricks.py`, then `notebooks/02_ac_demand.sql`.
+`sql/ac_demand_dashboard.sql` is the dashboard query.
+
+**Databricks status:** a run on all 54 weeks gave the same 682.18 hours, the same two flagged cars and the
+same 6,080 W and 3,680 W. Since then the second notebook has changed to hide any p99 with too little data.
+That version and the dashboard query have not been run there yet, only in local Spark. The ranges are
+computed in Python on a laptop.
 
 ## More
 

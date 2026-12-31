@@ -78,3 +78,9 @@ and 3,280 W.
 | Tests | 9 more tests | Claude broke the code and SQL in 11 ways | Each break failed at least one test |
 | Headline chart | `headline.png` | Claude looked at the image | The first version printed "18.0 cars" and "6,080.0 W" |
 | Dashboard query | `ac_demand_dashboard.sql` | Compared with Python on 54 weeks | Not run on Databricks |
+| Advice in the README | "Collect more cars, not more hours", because "most of the uncertainty comes from differences between cars" | Rhea reviewed it | Not supported. The time at or above p99 comes from only a few trips, so more hot-weather trips would help too. Rhea had it changed. |
+| Minutes at or above p99 | "14.7 of the 19.7 minutes" in `phase3.md` | Claude added up `top_cars.csv` | The total is 20.2. Corrected. |
+
+Rhea ran the PR #4 notebooks on Databricks on all 54 weeks: 682.18 hours, cars 537 and 545 flagged, and a
+PHEV p99 at 30 C and up of 6,080 W for all cars and 3,680 W without flagged cars. The local results are the
+same. The notebook as changed in Phase 3 and the dashboard query have not been run there.
