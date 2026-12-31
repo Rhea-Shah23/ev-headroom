@@ -1,0 +1,28 @@
+veh_id,vehicle_type,status,hours,tested_minutes,above_battery_pct
+537,PHEV,flagged,22.57,287.2,97.1
+545,PHEV,flagged,2.96,75.2,93.1
+9,PHEV,not testable,0.26,1.2,0.0
+379,PHEV,not testable,0.25,1.9,0.0
+10,EV,passed,29.52,657.1,0.2
+11,PHEV,passed,18.23,200.4,0.3
+371,PHEV,passed,70.31,784.7,0.1
+388,PHEV,passed,61.06,660.2,0.1
+398,PHEV,passed,23.7,223.7,0.1
+417,PHEV,passed,7.76,71.5,0.5
+431,PHEV,passed,5.42,70.3,0.7
+443,PHEV,passed,6.15,84.4,0.0
+449,PHEV,passed,22.55,218.9,0.0
+453,PHEV,passed,4.78,62.9,0.0
+455,EV,passed,48.59,827.1,0.5
+457,PHEV,passed,36.88,486.2,0.2
+492,PHEV,passed,18.48,205.8,0.0
+497,PHEV,passed,2.84,65.5,0.0
+536,PHEV,passed,7.86,91.2,0.0
+541,EV,passed,0.76,8.9,0.7
+542,PHEV,passed,8.95,152.2,0.0
+550,PHEV,passed,18.21,104.0,0.0
+554,PHEV,passed,7.5,58.6,0.0
+560,PHEV,passed,145.64,2440.3,0.0
+561,PHEV,passed,52.04,594.2,0.1
+567,PHEV,passed,2.78,45.9,0.0
+569,PHEV,passed,56.15,1048.3,0.0
