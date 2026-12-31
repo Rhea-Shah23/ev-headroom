@@ -50,7 +50,7 @@ def tables(tmp_path_factory):
         made_up_car(9002, "PHEV", [0, 400], heater_w=[0.0, 900.0, 2000.0, 500.0]),
         made_up_car(9003, "PHEV", [5900, 6100], heater_w=[0.0, 900.0]),
         made_up_car(9004, "PHEV", [0, 300], stopped=0.0),
-        made_up_car(9005, "EV", [0, 250, 1100]),
+        made_up_car(9005, "EV", [0, 250, 1100], rows=12000),
         made_up_car(9006, "PHEV", [0, 700]),
         made_up_car(9007, "PHEV", [0, 900, 1500]),
         made_up_car(9008, "PHEV", [100, 600]),
@@ -113,7 +113,7 @@ def test_p99_is_hidden_below_five_cars_or_ten_hours(tables):
     phev = demand["vehicle_type"] == "PHEV"
     cold = demand["temp_range"] == "1: below 0 C"
     assert (demand.loc[phev & cold, "cars"] >= 5).all()  # hidden for hours, not cars
-    assert (demand.loc[~phev & ~cold, "hours"] >= 1).all()
+    assert (demand.loc[~phev & ~cold, "hours"] >= 10).all()  # hidden for cars, not hours
     assert demand["p99_w"].isna().tolist() == (~phev | cold).tolist()
     assert demand[["p50_w", "p95_w"]].notna().all().all()
 
