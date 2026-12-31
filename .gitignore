@@ -1,0 +1,16 @@
+# Raw and derived data. Never commit VED files.
+/data/
+*.7z
+*.xlsx
+VED_*.csv
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store

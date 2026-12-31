@@ -1,2 +1,47 @@
 # ev-headroom
-How small can an EV's auxiliary power budget get before drivers notice? Load-shed simulator built on real driving data with PySpark, SQL, and Databricks.
+
+How much power do cabin heating and AC draw in real plug-in vehicles across outside temperatures,
+and how far can this data be trusted for sizing hardware?
+
+**Status:** setup only. There are no results yet.
+
+## Data
+
+[Vehicle Energy Dataset (VED)](https://github.com/gsoh/VED), Apache 2.0. Real driving in Ann Arbor,
+Michigan, from November 2017 to November 2018.
+
+> G. Oh, D. J. LeBlanc, H. Peng. Vehicle Energy Dataset (VED), A Large-scale Dataset for Vehicle
+> Energy Consumption Research. arXiv:1905.02081.
+
+Raw data is not in this repository. [docs/download.md](docs/download.md) has the steps, and
+[docs/data_notes.md](docs/data_notes.md) records what has been checked and what is still open.
+
+## Limits
+
+- Only 27 plug-in vehicles: 24 PHEVs and 3 EVs. All 3 EVs are 2013 Nissan Leafs.
+- Climate power is sampled about once a minute, so short transients are invisible. Results will
+  describe sustained load, not fuse or connector peak ratings.
+- Trip starts and ends were trimmed for privacy, so warm-up demand is probably understated.
+- All driving is in Ann Arbor, Michigan. The paper says data outside a rectangle
+  around the city was removed.
+- A PHEV engine can supply cabin heat, so PHEVs and EVs are always shown separately.
+
+## Run the checks
+
+Needs Python 3.12 or newer.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+ruff check . && ruff format --check . && pytest
+```
+
+## How AI was used
+
+Claude Code helped write this project. [docs/ai_log.md](docs/ai_log.md) records what it produced,
+how that was checked, and what was wrong.
+
+## License
+
+The code is under [Apache 2.0](LICENSE). VED is a separate work with its own Apache 2.0 license.

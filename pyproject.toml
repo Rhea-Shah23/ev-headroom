@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ev-headroom"
+version = "0.0.1"
+description = "Measured cabin climate power in plug-in vehicles by outside temperature, and how far the data can be trusted"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+# 3.12 is the Python version in Databricks serverless environment version 4.
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+# Pinned so that a new linter or test release cannot change CI results.
+dev = ["pytest==9.2.0", "ruff==0.17.8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import order, likely bugs, outdated syntax
+select = ["E", "F", "I", "B", "UP"]
