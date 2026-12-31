@@ -1,0 +1,21 @@
+fact,value
+trips,4109.000
+hours with no cap,694.707
+hours with 1 s cap,593.044
+hours with 5 s cap,661.693
+hours with 10 s cap,673.653
+hours with 30 s cap,682.089
+hours with 60 s cap,682.457
+hours with 120 s cap,683.144
+gaps longer than the cap,42.000
+hours inside those gaps,12.950
+median seconds between rows,0.600
+share of trips whose first timestamp is 0,1.000
+share of trips whose first row is stopped,0.017
+median speed in first row (km/h),35.440
+trips with only some AC values missing,0.000
+trips with only some heater values missing,0.000
+median seconds between changes in ac_w,60.000
+median seconds between changes in heater_w,73.900
+median seconds between changes in outside_temp_c,60.000
+median EV battery_out_w above 60 km/h,10360.000
