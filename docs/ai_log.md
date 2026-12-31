@@ -28,3 +28,19 @@ not the cabin; the cause is unknown.
 
 Shares and medians count rows, not time. The battery check was a one-off and is not in
 `plot_537.py`.
+
+## Phase 1, 2026-12-31 (Claude Code)
+
+Rhea passed on four claims from a separate Claude review: 537 and 545 have implausible AC power,
+hybrid heater data starts around June 2018, 541 has under an hour of data, and trimming removed
+whole rows. Claude Code did not see that review, only the claims, and tested each one against the
+files. All four hold. The evidence and two caveats are in `phase1.md`. Both reviewers are Claude, so
+their agreement is not independent proof. The tables are.
+
+| Task | What AI produced | How it was checked | What was wrong or changed |
+|---|---|---|---|
+| Convert NaN to null | Loader and a test | Claude removed the conversion to see if the test failed | It still passed. The test itself turned NaN into null. Claude rewrote it to read the stored values, and it now fails without the conversion. |
+| Other tests | 17 more tests | Claude broke the code in five other ways: units, trip boundaries, cap, time weighting, engine-off filter | Each break failed one test |
+| Check the heater signals | Evidence for every car, not just the ones in the claims | Claude compared temperature, battery output and repeated values | Found a constant 900 W in cars 457, 550 and 569, which the claims did not mention. Earlier work had used 457 as the normal car, based on AC only. |
+| Rule for bad signals | Three options | Run on every car | Claude had recommended the battery rule before Phase 1. It misses the 900 W heater readings. |
+| Databricks notebook | `01_ingest_databricks.py` | Python run locally with a stand-in for Spark | Not run on Databricks |
