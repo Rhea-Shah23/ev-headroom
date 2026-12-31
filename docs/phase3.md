@@ -62,6 +62,6 @@ columns.
 - The range was computed twice with separately written code, with the same result.
 - The dashboard query matches the Python functions on all 96 values for 54 weeks.
 - The code and SQL were broken on purpose in 11 ways, and a test failed each time.
-- Rhea's 54-week run on Databricks used the Phase 2 notebook and gave the same two p99 values.
-- Not checked: neither the dashboard query nor the notebook as changed in Phase 3 has been run on
-  Databricks. Both the code and its checks were written by Claude.
+- Rhea ran the notebook as changed in Phase 3 and the dashboard query on Databricks, on all 54 weeks, with
+  the same results. The ranges have only been computed locally.
+- Both the code and its checks were written by Claude, so a shared misunderstanding would not show up.
