@@ -7,6 +7,8 @@
 -- MAGIC
 -- MAGIC All percentiles are weighted by time: p99 is the smallest power that covers at least 99% of
 -- MAGIC the hours. Each row counts until the next row of its trip, for at most 60 s.
+-- MAGIC
+-- MAGIC p99 is blank when it would rest on fewer than 5 cars or 10 hours.
 
 -- COMMAND ----------
 
@@ -81,14 +83,17 @@ ORDER BY status, veh_id
 -- MAGIC %md
 -- MAGIC ## AC power by temperature, with and without flagged cars
 -- MAGIC
--- MAGIC Cars that are not testable stay in both versions.
+-- MAGIC Cars that are not testable stay in both versions, and `untestable_cars` counts them. EV rows are
+-- MAGIC a case study of one model, mostly two cars, so they never get a p99.
 
 -- COMMAND ----------
 
 WITH versions AS (
-  SELECT 'all cars' AS cars_used, climate.* FROM climate
+  SELECT 'all cars' AS cars_used, climate.*, car_status.status
+  FROM climate
+  JOIN car_status ON climate.veh_id = car_status.veh_id
   UNION ALL
-  SELECT 'without flagged' AS cars_used, climate.*
+  SELECT 'without flagged' AS cars_used, climate.*, car_status.status
   FROM climate
   JOIN car_status ON climate.veh_id = car_status.veh_id
   WHERE car_status.status <> 'flagged'
@@ -105,10 +110,14 @@ SELECT
   temp_range,
   cars_used,
   count(DISTINCT veh_id) AS cars,
+  count(DISTINCT CASE WHEN status = 'not testable' THEN veh_id END) AS untestable_cars,
   round(sum(seconds) / 3600, 2) AS hours,
   round(min(CASE WHEN covered_s >= 0.50 * total_s THEN ac_w END)) AS p50_w,
   round(min(CASE WHEN covered_s >= 0.95 * total_s THEN ac_w END)) AS p95_w,
-  round(min(CASE WHEN covered_s >= 0.99 * total_s THEN ac_w END)) AS p99_w
+  CASE
+    WHEN count(DISTINCT veh_id) >= 5 AND sum(seconds) >= 10 * 3600
+    THEN round(min(CASE WHEN covered_s >= 0.99 * total_s THEN ac_w END))
+  END AS p99_w
 FROM running
 GROUP BY vehicle_type, temp_range, cars_used
 ORDER BY vehicle_type, temp_range, cars_used
@@ -141,6 +150,7 @@ running AS (
   SELECT
     choices.left_out,
     choices.left_out_s,
+    hot.veh_id,
     hot.ac_w,
     hot.seconds,
     sum(hot.seconds) OVER (PARTITION BY choices.left_out ORDER BY hot.ac_w) AS covered_s,
@@ -153,7 +163,10 @@ p99 AS (
     left_out,
     left_out_s / 3600 AS hours_removed,
     sum(seconds) / 3600 AS hours_left,
-    round(min(CASE WHEN covered_s >= 0.99 * total_s THEN ac_w END)) AS p99_w
+    CASE
+      WHEN count(DISTINCT veh_id) >= 5 AND sum(seconds) >= 10 * 3600
+      THEN round(min(CASE WHEN covered_s >= 0.99 * total_s THEN ac_w END))
+    END AS p99_w
   FROM running
   GROUP BY left_out, left_out_s
 )
