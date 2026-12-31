@@ -19,9 +19,11 @@ saves to `docs/phase3/`, unless marked as a one-off check.
 | Without flagged, 457 or 569 | 15 | 26.7 | 3,280 W | 2,600 to 3,640 W |
 
 - **Only car 537 matters here.** Car 545 is flagged too, but has no driving at 30 °C or above.
-- **Two cars hold up the p99.** Cars 457 and 569 supply 14.7 of the 19.7 minutes at or above it. The code
+- **Two cars hold up the p99.** Cars 457 and 569 supply 14.7 of the 20.2 minutes at or above it. The code
   finds them by that measure, not by ID. Leaving out either one alone moves p99 by 160 W at most.
   Leaving out both moves it by 400 W.
+- **That time comes from few trips.** Only 12 of the 259 trips at 30 °C and up reach the p99, and 6 of
+  those are by cars 457 and 569 (one-off check).
 - **That does not make their readings wrong.** Both pass rule A. They may just use more AC.
 
 ## How the range is made
@@ -60,5 +62,6 @@ columns.
 - The range was computed twice with separately written code, with the same result.
 - The dashboard query matches the Python functions on all 96 values for 54 weeks.
 - The code and SQL were broken on purpose in 11 ways, and a test failed each time.
-- Not checked: neither the dashboard query nor the changed notebook has been run on Databricks. Both the
-  code and its checks were written by Claude.
+- Rhea's 54-week run on Databricks used the Phase 2 notebook and gave the same two p99 values.
+- Not checked: neither the dashboard query nor the notebook as changed in Phase 3 has been run on
+  Databricks. Both the code and its checks were written by Claude.
