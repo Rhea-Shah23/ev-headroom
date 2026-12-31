@@ -2,8 +2,8 @@
 
 Can the climate power signals in the Vehicle Energy Dataset be trusted for sizing hardware?
 
-**Status:** the signals have been loaded and checked ([docs/phase1.md](docs/phase1.md)). There are no
-climate power results yet.
+**Status:** the signals have been loaded and checked ([docs/phase1.md](docs/phase1.md)). Climate
+power results are still being reviewed and are not reported here yet.
 
 ## Data
 

@@ -44,3 +44,19 @@ their agreement is not independent proof. The tables are.
 | Check the heater signals | Evidence for every car, not just the ones in the claims | Claude compared temperature, battery output and repeated values | Found a constant 900 W in cars 457, 550 and 569, which the claims did not mention. Earlier work had used 457 as the normal car, based on AC only. |
 | Rule for bad signals | Three options | Run on every car | Claude had recommended the battery rule before Phase 1. It misses the 900 W heater readings. |
 | Databricks notebook | `01_ingest_databricks.py` | Python run locally with a stand-in for Spark | Not run on Databricks |
+
+## Phase 2, 2026-12-31 (Claude Code)
+
+Rhea chose rule A, the 60 s cap, the "not testable" status and the two-Leaf heating case study, and ran
+the ingest notebook on Databricks for four weeks.
+
+Rhea also passed on a fifth claim from a separate Claude review: at 30 C and up, flagged cars raise
+PHEV p99 from about 3,680 W to 6,080 W. It is correct. The SQL and the Python functions both give
+3,680 W and 6,080 W on all 54 weeks.
+
+| Task | What AI produced | How it was checked | What was wrong or changed |
+|---|---|---|---|
+| SQL notebook | `02_ac_demand.sql` | Claude ran the file itself in Spark on 54 weeks and on Rhea's four, and compared every value with Python | All values matched |
+| Test of the notebook | 5 tests on made-up cars | Claude broke the SQL in six ways | Each break failed at least one test |
+| Rule A on four weeks | Status of each car | Compared with the 54-week run | Car 545 has 1.2 stopped minutes in the four weeks, so it is "not testable" there and stays in the "without flagged" rows. It is flagged on 54 weeks. |
+| 900 W heater check | The comparison Rhea asked for, plus readings of 0 W and above 900 W | Computed in SQL and Python | Comparing with 900 W alone could not show whether the method detects real heating. The extra rows do. |
