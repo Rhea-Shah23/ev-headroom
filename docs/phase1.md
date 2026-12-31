@@ -39,7 +39,7 @@ These include the suspect signals above.
 
 A row counts until the next row of the same trip, up to a cap. The last row of a trip counts for 0 s.
 
-**Proposed cap: 60 s**, because AC and outside temperature update once every 60 s. A reading stands
+**Cap: 60 s** (Rhea's decision), because AC and outside temperature update once every 60 s. A reading stands
 for at most one update. The cap was compared on 75 percentiles (p50, p95 and p99 of each signal,
 vehicle type and 10 C bin):
 
@@ -57,7 +57,8 @@ Any cap from 30 s to 120 s gives the same answer.
 
 ## Three rules for flagging a bad signal
 
-Rhea chooses. Nothing is excluded yet. The evidence for every car is in `rule_evidence.csv`.
+Rhea chose rule A for AC, with cars that have too little stopped time marked "not testable". Phase 2
+applies it. The evidence for every car is in `rule_evidence.csv`.
 "Probably wrong" is a judgement, since VED has no reference measurement.
 
 | Rule | AC signals flagged | Heater signals flagged | Probably wrong flags | What it misses |
@@ -76,6 +77,7 @@ A is the only rule based on physics. B and C describe what normal use looks like
 
 ## Not done
 
-- `notebooks/01_ingest_databricks.py` has not been run on Databricks. Its Python was run locally on
-  a few weeks with Spark replaced by a stand-in.
+- `notebooks/01_ingest_databricks.py` has been run on Databricks for four weeks only (180103, 180110,
+  180704, 180711). Rhea's run gave 47.51 hours, 0 NaN and 199,018 rows with no heater reading. The
+  same weeks give the same numbers locally. The run on all 54 weeks is still to do.
 - The hand calculation of one short trip is Rhea's.
