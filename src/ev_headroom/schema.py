@@ -10,6 +10,7 @@ TRIP_KEY = ("VehId", "Trip")
 
 DAY_NUM = "DayNum"
 TIMESTAMP_MS = "Timestamp(ms)"
+ENGINE_RPM = "Engine RPM[RPM]"  # empty for EVs
 
 # Short name used in this project -> column name in the CSV.
 # AC power has two columns with different units. Nothing is converted here.
