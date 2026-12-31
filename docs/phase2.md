@@ -2,7 +2,11 @@
 
 The SQL is `notebooks/02_ac_demand.sql`. The numbers here come from running that file in local Spark
 on all 54 weeks (`python -m ev_headroom.phase2_check`), which also saves them in `docs/phase2/`.
-On Databricks, only four weeks have been loaded so far.
+
+Rhea also ran the Phase 2 version of the notebook on Databricks, on all 54 weeks. It flagged cars 537 and
+545, and gave a PHEV p99 at 30 C and up of 6,080 W for all cars and 3,680 W without flagged cars, the same
+as here. The notebook changed in Phase 3 to hide any p99 with too little data and to count untestable
+cars. That version has not been run on Databricks yet.
 
 ## Decisions (Rhea)
 
