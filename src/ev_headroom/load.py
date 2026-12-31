@@ -38,9 +38,14 @@ def read_week(csv_path, veh_ids):
     return week[week["veh_id"].isin(list(veh_ids))], len(week)
 
 
-def read_weeks(folder, veh_ids, workers=1):
-    """Read every weekly file in a folder. Return all rows of the given cars and rows read."""
+def read_weeks(folder, veh_ids, workers=1, weeks=None):
+    """Read the weekly files in a folder. Return all rows of the given cars and rows read.
+
+    weeks limits it to some files, named like "180103". The default is every file.
+    """
     paths = sorted(Path(folder).rglob("VED_*_week.csv"))
+    if weeks is not None:
+        paths = [path for path in paths if path.name.split("_")[1] in weeks]
     if not paths:
         raise FileNotFoundError(f"No VED weekly files in {folder}")
     read = partial(read_week, veh_ids=list(veh_ids))

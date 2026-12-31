@@ -18,6 +18,8 @@ dependencies = ["openpyxl", "pandas>=2.2", "pyarrow"]
 dev = ["pytest==9.2.0", "ruff==0.17.8"]
 # Only for plot_537.py.
 plot = ["matplotlib"]
+# Only for running the SQL notebook outside Databricks. Also needs Java 17 or newer.
+spark = ["pyspark==4.3.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
