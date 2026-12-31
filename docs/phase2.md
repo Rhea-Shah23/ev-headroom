@@ -10,6 +10,8 @@ On Databricks, only four weeks have been loaded so far.
 - A row counts for at most 60 s.
 - A car with under 2 minutes stopped with the engine off is "not testable". It has not passed.
 - Heating is a case study of the two main Leafs, not a fleet result.
+- Added in Phase 3: p99 is shown only with at least 5 cars and 10 hours, and EVs keep p50 and p95 as a
+  case study of two Leafs.
 
 ## Which cars can be used
 
@@ -32,15 +34,16 @@ Watts, weighted by time, without flagged cars. The last column includes them.
 | PHEV | 0 to 20 C | 22 | 296.1 | 0 | 280 | 520 | 6,120 |
 | PHEV | 20 to 30 C | 21 | 160.2 | 0 | 1,000 | 1,500 | 6,200 |
 | PHEV | 30 C and up | 17 | 33.2 | 600 | 2,760 | 3,680 | 6,080 |
-| EV | below 0 C | 3 | 11.8 | 650 | 1,150 | 1,700 | none flagged |
-| EV | 0 to 20 C | 3 | 39.9 | 250 | 850 | 1,100 | none flagged |
-| EV | 20 to 30 C | 2 | 21.9 | 300 | 950 | 1,100 | none flagged |
-| EV | 30 C and up | 3 | 5.3 | 900 | 1,200 | 1,650 | none flagged |
+| EV | below 0 C | 3 | 11.8 | 650 | 1,150 | hidden | hidden |
+| EV | 0 to 20 C | 3 | 39.9 | 250 | 850 | hidden | hidden |
+| EV | 20 to 30 C | 2 | 21.9 | 300 | 950 | hidden | hidden |
+| EV | 30 C and up | 3 | 5.3 | 900 | 1,200 | hidden | hidden |
 
-- Two bad signals out of 24 PHEVs set the p99 in every temperature range. At 30 C and up they hold
-  only 2% of the hours.
+- Bad signals set the p99 in every PHEV temperature range. At 30 C and up that is car 537 alone, with 2%
+  of the hours. Car 545 has no driving that hot. (Corrected in Phase 3: this first blamed both cars.)
 - The EV rows are three cars of one model, and almost all of their hours come from two.
-- No range has been hidden for having too little data. The minimum is still to be chosen.
+- EV p99 is hidden because there are only 3 cars. No PHEV range falls below the minimum on 54 weeks.
+- `untestable_cars` in the saved table counts the cars that could not be tested.
 
 ## How much one car matters
 
@@ -48,8 +51,8 @@ PHEVs at 30 C and up, without flagged cars: p99 is 3,680 W. Leaving out any one 
 it by 160 W at most, to between 3,520 W (without car 457) and 3,760 W.
 
 That is steady, but the top 1% of 33 hours is only 20 minutes. Cars 457 and 569 supply 15 of those
-minutes (one-off check). Leaving out one car at a time does not show what happens without both, or
-how a different set of cars would behave.
+minutes. Leaving out one car at a time does not show what happens without both, or how a different set
+of cars would behave. [phase3.md](phase3.md) covers both.
 
 ## The 900 W heater reading
 
@@ -69,8 +72,7 @@ mean much. Cars 492 and 536 read 900 W for only half a minute each.
 
 ## How the SQL was checked
 
-- All 329 values match the Python functions on 54 weeks, and all 274 on the four weeks, within the
-  rounding of the SQL.
+- All 345 values match the Python functions on 54 weeks, within the rounding of the SQL.
 - CI runs the notebook on made-up cars. The SQL was broken on purpose in six ways, and a test failed
   each time.
 - The SQL and the Python were both written by Claude, so a shared misunderstanding would not show up.
