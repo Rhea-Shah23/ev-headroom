@@ -57,10 +57,8 @@ python -m ev_headroom.phase2_check    # runs the SQL and checks it against Pytho
 On Databricks, run `notebooks/01_ingest_databricks.py`, then `notebooks/02_ac_demand.sql`.
 `sql/ac_demand_dashboard.sql` is the dashboard query.
 
-**Databricks status:** a run on all 54 weeks gave the same 682.18 hours, the same two flagged cars and the
-same 6,080 W and 3,680 W. Since then the second notebook has changed to hide any p99 with too little data.
-That version and the dashboard query have not been run there yet, only in local Spark. The ranges are
-computed in Python on a laptop.
+Both notebooks and the dashboard query have been run on Databricks on all 54 weeks, with the same results
+as the local run. The ranges are computed only in Python on a laptop.
 
 ## More
 
