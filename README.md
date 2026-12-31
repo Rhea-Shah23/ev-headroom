@@ -1,9 +1,9 @@
 # ev-headroom
 
-How much power do cabin heating and AC draw in real plug-in vehicles across outside temperatures,
-and how far can this data be trusted for sizing hardware?
+Can the climate power signals in the Vehicle Energy Dataset be trusted for sizing hardware?
 
-**Status:** setup only. There are no results yet.
+**Status:** the signals have been loaded and checked ([docs/phase1.md](docs/phase1.md)). There are no
+climate power results yet.
 
 ## Data
 
@@ -21,7 +21,8 @@ Raw data is not in this repository. [docs/download.md](docs/download.md) has the
 - Only 27 plug-in vehicles: 24 PHEVs and 3 EVs. All 3 EVs are 2013 Nissan Leafs.
 - Climate power is sampled about once a minute, so short transients are invisible. Results will
   describe sustained load, not fuse or connector peak ratings.
-- Trip starts and ends were trimmed for privacy, so warm-up demand is probably understated.
+- Trip starts and ends were removed for privacy, so warm-up demand is probably understated.
+- PHEV heater readings begin in June 2018, so they miss the winter.
 - All driving is in Ann Arbor, Michigan. The paper says data outside a rectangle
   around the city was removed.
 - A PHEV engine can supply cabin heat, so PHEVs and EVs are always shown separately.
@@ -36,6 +37,8 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ruff check . && ruff format --check . && pytest
 ```
+
+With VED downloaded, `python -m ev_headroom.phase1_report` rebuilds the tables in `docs/phase1/`.
 
 ## How AI was used
 

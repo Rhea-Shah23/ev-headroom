@@ -9,7 +9,8 @@ Vehicle IDs start at 9001. The highest real `VehId` is 630, so the two cannot be
 |---|---|---|
 | 9001 | 1 | AC reported in kW (1.2) |
 | 9002 | 1 | Same trip with AC reported in W (1200). Must give the same result as 9001. |
-| 9003 | 1 | Uneven gaps between rows (60 s, then 180 s), so weighting by time and by row differ |
-| 9003 | 2 | First heater value is missing: trip 1's 1000 W must not carry in. Later, a 20 minute gap tests the fill limit. |
+| 9003 | 1 | Uneven gaps between rows (60 s, then 180 s), so rows count for different lengths of time |
+| 9003 | 2 | First heater value is missing: it must stay missing, and trip 1's 1000 W must not carry in. The 20 minute gap before the last row tests the cap on how long one row counts. |
 
-Missing values are written as `NaN`, as they are in the VED files.
+Missing values are written as `NaN`, as they are in the VED files, and become null on load. Nothing
+is filled in.
